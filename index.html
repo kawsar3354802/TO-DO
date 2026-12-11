@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow — Java Web To-Do</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 11l3 3L22 4"></path>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1>TaskFlow</h1>
+                    <p class="subtitle">Web-Based To-Do Manager powered by Java</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <span class="server-pill" id="serverStatus" title="Connected to Java Backend">
+                    <span class="status-dot"></span>
+                    <span>Java Server</span>
+                </span>
+                <button type="button" id="themeToggle" class="icon-btn" aria-label="Toggle dark mode" title="Toggle theme">
+                    <svg id="themeIconSun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <section class="stats-grid" aria-label="Task statistics">
+            <div class="stat-card">
+                <span class="stat-label">Total</span>
+                <strong class="stat-value" id="statTotal">0</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Active</span>
+                <strong class="stat-value accent-blue" id="statActive">0</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Completed</span>
+                <strong class="stat-value accent-green" id="statCompleted">0</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Overdue</span>
+                <strong class="stat-value accent-red" id="statOverdue">0</strong>
+            </div>
+        </section>
+
+        <section class="progress-wrap" aria-label="Completion progress">
+            <div class="progress-header">
+                <span>Overall Progress</span>
+                <span id="progressText">0%</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+        </section>
+
+        <section class="card composer-card" aria-label="Create a new task">
+            <form id="createForm" autocomplete="off">
+                <div class="composer-main">
+                    <input
+                        type="text"
+                        id="titleInput"
+                        placeholder="What needs to be done?"
+                        maxlength="160"
+                        required
+                    >
+                    <button type="submit" class="btn btn-primary">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span>Add Task</span>
+                    </button>
+                </div>
+                <div class="composer-details">
+                    <textarea
+                        id="descriptionInput"
+                        rows="2"
+                        placeholder="Add optional notes or details..."
+                        maxlength="600"
+                    ></textarea>
+                    <div class="composer-fields">
+                        <label class="field">
+                            <span>Priority</span>
+                            <select id="priorityInput">
+                                <option value="LOW">Low</option>
+                                <option value="MEDIUM" selected>Medium</option>
+                                <option value="HIGH">High</option>
+                            </select>
+                        </label>
+                        <label class="field">
+                            <span>Category</span>
+                            <input type="text" id="categoryInput" list="categorySuggestions" value="General" maxlength="40" placeholder="General">
+                            <datalist id="categorySuggestions">
+                                <option value="General"></option>
+                                <option value="Work"></option>
+                                <option value="Personal"></option>
+                                <option value="Study"></option>
+                                <option value="Shopping"></option>
+                                <option value="Health"></option>
+                            </datalist>
+                        </label>
+                        <label class="field">
+                            <span>Due Date</span>
+                            <input type="date" id="dueDateInput">
+                        </label>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <section class="toolbar" aria-label="Filter and search tasks">
+            <div class="status-tabs" role="tablist" aria-label="Filter by status">
+                <button type="button" class="tab active" data-status="all" role="tab" aria-selected="true">All</button>
+                <button type="button" class="tab" data-status="active" role="tab" aria-selected="false">Active</button>
+                <button type="button" class="tab" data-status="completed" role="tab" aria-selected="false">Completed</button>
+            </div>
+
+            <div class="toolbar-controls">
+                <div class="search-box">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="search" id="searchInput" placeholder="Search tasks (press /)..." aria-label="Search tasks">
+                </div>
+
+                <select id="priorityFilter" aria-label="Filter by priority">
+                    <option value="ALL">All Priorities</option>
+                    <option value="HIGH">High Priority</option>
+                    <option value="MEDIUM">Medium Priority</option>
+                    <option value="LOW">Low Priority</option>
+                </select>
+
+                <select id="categoryFilter" aria-label="Filter by category">
+                    <option value="all">All Categories</option>
+                </select>
+
+                <select id="sortSelect" aria-label="Sort tasks">
+                    <option value="newest">Sort: Default</option>
+                    <option value="duedate">Sort: Due Date</option>
+                    <option value="priority">Sort: Priority</option>
+                    <option value="oldest">Sort: Oldest</option>
+                </select>
+
+                <button type="button" id="clearCompletedBtn" class="btn btn-ghost hidden">
+                    Clear Completed
+                </button>
+            </div>
+        </section>
+
+        <main>
+            <div id="todoList" class="todo-list" aria-live="polite"></div>
+            <div id="emptyState" class="empty-state hidden">
+                <div class="empty-icon" aria-hidden="true">
+                    <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 11l3 3L22 4"></path>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                    </svg>
+                </div>
+                <h2 id="emptyTitle">No tasks yet</h2>
+                <p id="emptyDesc">Add a task above to get started and organize your day.</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Task Modal -->
+    <div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="editModalTitle">Edit Task</h2>
+                <button type="button" id="closeModalBtn" class="icon-btn" aria-label="Close modal">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <form id="editForm">
+                <input type="hidden" id="editId">
+                <label class="field">
+                    <span>Title</span>
+                    <input type="text" id="editTitle" maxlength="160" required>
+                </label>
+                <label class="field">
+                    <span>Description</span>
+                    <textarea id="editDescription" rows="3" maxlength="600"></textarea>
+                </label>
+                <div class="modal-row">
+                    <label class="field">
+                        <span>Priority</span>
+                        <select id="editPriority">
+                            <option value="LOW">Low</option>
+                            <option value="MEDIUM">Medium</option>
+                            <option value="HIGH">High</option>
+                        </select>
+                    </label>
+                    <label class="field">
+                        <span>Category</span>
+                        <input type="text" id="editCategory" list="categorySuggestions" maxlength="40">
+                    </label>
+                </div>
+                <div class="modal-row">
+                    <label class="field">
+                        <span>Due Date</span>
+                        <input type="date" id="editDueDate">
+                    </label>
+                    <label class="checkbox-field">
+                        <input type="checkbox" id="editCompleted">
+                        <span>Mark as completed</span>
+                    </label>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="cancelEditBtn" class="btn btn-ghost">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container" aria-live="assertive"></div>
+
+    <script src="/app.js"></script>
+</body>
+</html>
